@@ -72,3 +72,74 @@ fn test_flatten_option() {
         }
     );
 }
+
+#[test]
+fn test_flatten_generic_type_param() {
+    #[derive(Tsify)]
+    struct Wrapper<D> {
+        id: String,
+        #[serde(flatten)]
+        detail: D,
+    }
+
+    assert_eq!(
+        Wrapper::<()>::DECL,
+        "export type Wrapper<D> = { id: string } & D;"
+    );
+
+    #[derive(Tsify)]
+    struct Base {
+        a: i32,
+    }
+
+    #[derive(Tsify)]
+    struct MultiWrapper<D> {
+        id: String,
+        #[serde(flatten)]
+        base: Base,
+        #[serde(flatten)]
+        detail: D,
+    }
+
+    assert_eq!(
+        MultiWrapper::<()>::DECL,
+        "export type MultiWrapper<D> = { id: string } & Base & D;"
+    );
+
+    #[derive(Tsify)]
+    #[serde(tag = "kind")]
+    struct TaggedWrapper<D> {
+        id: String,
+        #[serde(flatten)]
+        detail: D,
+    }
+
+    assert_eq!(
+        TaggedWrapper::<()>::DECL,
+        r#"export type TaggedWrapper<D> = { kind: "TaggedWrapper"; id: string } & D;"#
+    );
+}
+
+#[test]
+fn test_flatten_generic_struct_ref() {
+    #[derive(Tsify)]
+    struct Inner<D> {
+        detail: D,
+    }
+
+    #[derive(Tsify)]
+    struct Outer<D> {
+        id: String,
+        #[serde(flatten)]
+        inner: Inner<D>,
+    }
+
+    assert_eq!(
+        Outer::<()>::DECL,
+        indoc! {"
+            export interface Outer<D> extends Inner<D> {
+                id: string;
+            }"
+        }
+    );
+}

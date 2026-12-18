@@ -84,8 +84,11 @@ impl TsType {
         Self::TypeLit(TsTypeLit { members: vec![] })
     }
 
-    pub fn is_ref(&self) -> bool {
-        matches!(self, Self::Ref { .. })
+    pub fn can_interface_extend(&self) -> bool {
+        matches!(
+            self,
+            Self::Ref(TsTypeRef { source, .. }) if *source != TsTypeRefSource::TypeParam
+        )
     }
 
     pub fn and(self, other: Self) -> Self {

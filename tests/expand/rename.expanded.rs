@@ -100,7 +100,7 @@ const _: () = {
             #[inline]
             unsafe fn from_abi(js: Self::Abi) -> Self {
                 JsType {
-                    obj: JsValue::from_abi(js).into(),
+                    obj: JsValue::from_abi(js).unchecked_into(),
                 }
             }
         }
@@ -144,7 +144,7 @@ const _: () = {
                 let tmp = <JsValue as RefFromWasmAbi>::ref_from_abi(js);
                 wasm_bindgen::__rt::core::mem::ManuallyDrop::new(JsType {
                     obj: wasm_bindgen::__rt::core::mem::ManuallyDrop::into_inner(tmp)
-                        .into(),
+                        .unchecked_into(),
                 })
             }
         }
@@ -155,7 +155,9 @@ const _: () = {
             #[inline]
             unsafe fn long_ref_from_abi(js: Self::Abi) -> Self::Anchor {
                 let tmp = <JsValue as LongRefFromWasmAbi>::long_ref_from_abi(js);
-                JsType { obj: tmp.into() }
+                JsType {
+                    obj: tmp.unchecked_into(),
+                }
             }
         }
         #[automatically_derived]
@@ -218,7 +220,9 @@ const _: () = {
             }
             #[inline]
             fn unchecked_from_js(val: JsValue) -> Self {
-                JsType { obj: val.into() }
+                JsType {
+                    obj: val.unchecked_into(),
+                }
             }
             #[inline]
             fn unchecked_from_js_ref(val: &JsValue) -> &Self {
